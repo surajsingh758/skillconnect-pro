@@ -1,0 +1,71 @@
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --bg: #f5f6fa;
+  --danger-bg: #fee2e2;
+  --danger-text: #991b1b;
+  --success-bg: #dcfce7;
+  --success-text: #166534;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+
+/* navbar */
+.navbar {
+  display: flex; align-items: center; gap: 24px;
+  padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; font-size: 1.2rem; color: var(--text); }
+.brand span { color: var(--primary); }
+.navbar nav { display: flex; gap: 16px; flex: 1; }
+.navbar nav a { color: var(--muted); font-weight: 500; }
+.navbar nav a.active { color: var(--primary); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.user-chip { font-size: 0.85rem; color: var(--muted); }
+
+/* buttons */
+.btn {
+  display: inline-block; padding: 8px 16px; border: 1px solid var(--primary);
+  background: var(--primary); color: #fff; border-radius: 6px;
+  font-size: 0.95rem; cursor: pointer; text-align: center;
+}
+.btn:hover { background: var(--primary-dark); text-decoration: none; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-outline { background: #fff; color: var(--primary); }
+.btn-outline:hover { background: #eef2ff; }
+.btn-block { width: 100%; margin-top: 8px; }
+
+/* cards and forms */
+.card {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 20px; margin-bottom: 16px;
+}
+.form-card { max-width: 420px; margin: 32px auto; }
+form label { display: block; margin-bottom: 14px; font-weight: 500; font-size: 0.9rem; }
+form input, form select {
+  display: block; width: 100%; margin-top: 6px; padding: 9px 10px;
+  border: 1px solid var(--border); border-radius: 6px; font-size: 1rem;
+}
+form input:focus, form select:focus { outline: 2px solid #c7d2fe; border-color: var(--primary); }
+
+.muted { color: var(--muted); }
+.center { text-align: center; }
+
+.alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.92rem; }
+.alert-error { background: var(--danger-bg); color: var(--danger-text); }
+.alert-success { background: var(--success-bg); color: var(--success-text); }

@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:authtest;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+jwt:
+  secret: c2tpbGxjb25uZWN0LXByby1kZW1vLXNlY3JldC1rZXktY2hhbmdlLW1lLTEyMzQ1Njc4OTA=
+  expiration-ms: 3600000
+  refresh-expiration-days: 7
+app:
+  admin:
+    name: Admin
+    email: admin@skillconnect.com
+    password: Admin@123
