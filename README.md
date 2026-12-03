@@ -1,50 +1,65 @@
 # SkillConnect Pro
 
-Online platform where students browse and enroll in training courses, and admins manage the catalog.
-Backend: Java 17, Spring Boot 3, Spring Security + JWT, Spring Data JPA, PostgreSQL.
+An online learning platform. Students browse and enrol in courses, pay for them, and manage
+their enrolments. Admins manage the catalog, users and enrolments.
+Built as a Spring Boot microservices backend with a React frontend.
 
-## Services
-| Service | Port | Database | Responsibility |
-|---|---|---|---|
-| auth-service | 8081 | auth_db | Register, login, JWT, roles (STUDENT / ADMIN) |
-| course-service | 8082 | course_db | Course CRUD and search (writes are ADMIN only) |
-| enrollment-service | 8083 | enrollment_db | Enroll, payment, My Enrollments, email confirmation |
+## Architecture
 
-enrollment-service calls course-service over REST (`GET /api/courses/{id}`) to verify the course and read its fee.
+```
+React (Vite) :5173
+   ├──> auth-service       :8081  ── auth_db
+   ├──> course-service     :8082  ── course_db
+   └──> enrollment-service :8083  ── enrollment_db ──REST──> course-service
+```
 
-## Run locally
-1. `docker compose up -d`  (PostgreSQL on port 5433, creates the three databases)
-2. Start `auth-service`, `course-service`, `enrollment-service` (IDE or `mvn spring-boot:run` in each folder)
+| Service | Responsibility |
+|---|---|
+| auth-service | Register, login, JWT access tokens, rotating refresh tokens, roles (STUDENT / ADMIN), profile, change password, admin user management |
+| course-service | Course CRUD, search, filter, sort, paging, DRAFT / PUBLISHED / ARCHIVED lifecycle |
+| enrollment-service | Enrol, payment (mock provider), My Enrollments, cancel with refund window, admin list and statistics, email notification |
 
-Default admin: `admin@skillconnect.com` / `Admin@123`
-Swagger UI: `http://localhost:{8081|8082|8083}/swagger-ui.html`
+Each service validates the JWT itself and enforces roles, using one shared signing secret.
 
-## Enrollment flow
-- Free course: `POST /api/enrollments` -> status `CONFIRMED` immediately, confirmation email.
-- Paid course: `POST /api/enrollments` -> `PENDING_PAYMENT`, then `POST /api/payments/{id}/pay` -> `CONFIRMED` or `FAILED`.
-- A failed payment can be retried by enrolling again. Duplicate enrollment returns 409.
+## Tech stack
+Java 17, Spring Boot 3, Spring Security, Spring Data JPA, PostgreSQL 16, JWT (jjwt), Maven, Docker,
+JUnit 5 and MockMvc, Swagger (springdoc), React 18, Vite, React Router, Axios.
 
-## API summary
-| Method | Path | Who |
-|---|---|---|
-| POST | /api/auth/register, /api/auth/login | public |
-| GET | /api/courses, /api/courses/{id} (`?keyword=&category=`) | public |
-| POST / PUT / DELETE | /api/courses, /api/courses/{id} | ADMIN |
-| POST | /api/enrollments  `{ "courseId": 1 }` | STUDENT |
-| GET | /api/enrollments/my | logged-in user |
-| GET | /api/enrollments | ADMIN |
-| POST | /api/payments/{enrollmentId}/pay  `{ "method": "UPI", "simulateFailure": false }` | STUDENT |
+## Run it
+Prerequisites: JDK 17+, Node 20+, Docker Desktop.
 
-## Email
-Disabled by default (emails are written to the log). To send real mail set
-`MAIL_ENABLED=true`, `MAIL_USERNAME` and `MAIL_PASSWORD` (Gmail app password) for enrollment-service.
+1. `docker compose up -d` (PostgreSQL on port 5433, creates the three databases)
+2. Start the three services (IDE, or `mvn spring-boot:run` inside each folder)
+3. `cd frontend && npm install && npm run dev`, then open http://localhost:5173
+
+Default admin: `admin@skillconnect.com` / `Admin@123`. Students register themselves.
+Swagger: http://localhost:8081/swagger-ui.html (also 8082 and 8083).
+
+## Features
+**Student:** register and log in, browse and search courses (filters, sorting, paging), enrol,
+pay (mock gateway with a simulated-failure option), My Enrollments, cancel (full refund within
+7 days), change password.
+**Admin:** dashboard with revenue and enrolment statistics, create, edit, publish, archive and
+restore courses, manage users (role, enable or disable), filtered list of all enrolments.
+
+## Security
+BCrypt password hashing, short-lived access tokens (15 min) with rotating refresh tokens stored as
+SHA-256 hashes and reuse detection, role checks on every service, validation on all inputs,
+disabled accounts cannot log in or refresh, global error handling with consistent JSON errors.
 
 ## Tests
-`mvn test` inside each service folder (in-memory H2, no Docker needed).
-Postman collection: `postman/SkillConnect-Pro.postman_collection.json` (run the folders in order).
+`mvn test` inside each service (in-memory H2, no Docker needed): [N] automated tests.
 
-## Status
-- [x] auth-service
-- [x] course-service
-- [x] enrollment-service (mock payment provider, async email)
-- [ ] frontend (React)
+## Database
+`schema.sql` holds the tables for all three databases (Hibernate creates them automatically on start).
+
+## API
+Postman collection: `postman/SkillConnect-Pro.postman_collection.json`. Swagger UI on each service.
+
+## Limitations
+The payment provider is a mock (the gateway is behind an interface, so Razorpay or Stripe can be
+added). Emails are logged by default (set `MAIL_ENABLED=true` with SMTP credentials to send them).
+Tokens are kept in browser storage, and a production deployment would use httpOnly cookies.
+
+## Repository
+[GitHub link here]

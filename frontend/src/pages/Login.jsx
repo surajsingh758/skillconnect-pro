@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { errorMessage } from '../api/errors';
+import AuthShell from '../components/AuthShell';
+import { clearFlash, readFlash } from '../utils/flash';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -11,6 +13,9 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [flash] = useState(readFlash);          // for example "Your session expired"
+
+  useEffect(() => { clearFlash(); }, []);
 
   if (user) return <Navigate to="/" replace />;
 
@@ -29,10 +34,8 @@ export default function Login() {
   }
 
   return (
-    <div className="card form-card">
-      <h1>Welcome back</h1>
-      <p className="muted">Log in to enrol in courses and manage your learning.</p>
-
+    <AuthShell title="Welcome back" subtitle="Log in to enrol in courses and manage your learning.">
+      {flash && <div className={`alert alert-${flash.type}`}>{flash.text}</div>}
       {error && <div className="alert alert-error">{error}</div>}
 
       <form onSubmit={handleSubmit}>
@@ -49,9 +52,9 @@ export default function Login() {
         </button>
       </form>
 
-      <p className="muted center">
+      <p className="muted center small">
         New here? <Link to="/register">Create an account</Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

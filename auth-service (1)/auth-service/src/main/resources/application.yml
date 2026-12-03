@@ -1,0 +1,26 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth_db
+    username: postgres
+    password: Apa123#go
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+jwt:
+  # Base64 secret (>= 256 bits). MUST be identical in every service. Change it for real use.
+  secret: c2tpbGxjb25uZWN0LXByby1kZW1vLXNlY3JldC1rZXktY2hhbmdlLW1lLTEyMzQ1Njc4OTA=
+  expiration-ms: 900000          # access token: 15 minutes
+  refresh-expiration-days: 7     # refresh token: 7 days
+
+app:
+  admin:
+    name: Admin
+    email: admin@skillconnect.com
+    password: Admin@123

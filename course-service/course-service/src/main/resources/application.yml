@@ -1,0 +1,18 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: course-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/course_db
+    username: postgres
+    password: Apa123#go
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+jwt:
+  # Must be the same value as in auth-service
+  secret: c2tpbGxjb25uZWN0LXByby1kZW1vLXNlY3JldC1rZXktY2hhbmdlLW1lLTEyMzQ1Njc4OTA=

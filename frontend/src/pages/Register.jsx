@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { errorMessage } from '../api/errors';
+import AuthShell from '../components/AuthShell';
 
 export default function Register() {
   const { user, register } = useAuth();
@@ -37,10 +38,7 @@ export default function Register() {
   }
 
   return (
-    <div className="card form-card">
-      <h1>Create your account</h1>
-      <p className="muted">Students can browse and enrol in courses straight away.</p>
-
+    <AuthShell title="Create your account" subtitle="Students can browse and enrol in courses straight away.">
       {error && <div className="alert alert-error">{error}</div>}
 
       <form onSubmit={handleSubmit}>
@@ -52,22 +50,24 @@ export default function Register() {
           Email
           <input type="email" value={form.email} onChange={update('email')} required />
         </label>
-        <label>
-          Password
-          <input type="password" value={form.password} onChange={update('password')} required />
-        </label>
-        <label>
-          Confirm password
-          <input type="password" value={form.confirm} onChange={update('confirm')} required />
-        </label>
+        <div className="form-row">
+          <label>
+            Password
+            <input type="password" value={form.password} onChange={update('password')} required />
+          </label>
+          <label>
+            Confirm
+            <input type="password" value={form.confirm} onChange={update('confirm')} required />
+          </label>
+        </div>
         <button className="btn btn-block" disabled={loading}>
           {loading ? 'Creating account...' : 'Register'}
         </button>
       </form>
 
-      <p className="muted center">
+      <p className="muted center small">
         Already registered? <Link to="/login">Log in</Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }
